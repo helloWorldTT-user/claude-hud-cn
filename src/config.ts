@@ -19,7 +19,7 @@ export type GitBranchOverflowMode = 'truncate' | 'wrap';
  */
 export type ModelFormatMode = 'full' | 'compact' | 'short';
 export type TimeFormatMode = 'relative' | 'absolute' | 'both';
-export type HudElement = 'project' | 'context' | 'usage' | 'promptCache' | 'memory' | 'environment' | 'tools' | 'agents' | 'todos';
+export type HudElement = 'project' | 'context' | 'usage' | 'promptCache' | 'memory' | 'environment' | 'tools' | 'agents' | 'todos' | 'quote';
 export type HudColorName =
   | 'dim'
   | 'red'
@@ -57,6 +57,7 @@ export const DEFAULT_ELEMENT_ORDER: HudElement[] = [
   'tools',
   'agents',
   'todos',
+  'quote',
 ];
 
 export const DEFAULT_MERGE_GROUPS: HudElement[][] = [
@@ -107,6 +108,8 @@ export interface HudConfig {
     showSessionTokens: boolean;
     showOutputStyle: boolean;
     mergeGroups: HudElement[][];
+    showQuote: boolean;
+    quoteFile: string;
     autocompactBuffer: AutocompactBufferMode;
     contextWarningThreshold: number;
     contextCriticalThreshold: number;
@@ -165,6 +168,8 @@ export const DEFAULT_CONFIG: HudConfig = {
     showSessionTokens: false,
     showOutputStyle: false,
     mergeGroups: DEFAULT_MERGE_GROUPS.map(group => [...group]),
+    showQuote: true,
+    quoteFile: '',
     autocompactBuffer: 'enabled',
     contextWarningThreshold: 70,
     contextCriticalThreshold: 85,
@@ -509,6 +514,12 @@ export function mergeConfig(userConfig: Partial<HudConfig>): HudConfig {
       ? migrated.display.showOutputStyle
       : DEFAULT_CONFIG.display.showOutputStyle,
     mergeGroups: validateMergeGroups(migrated.display?.mergeGroups),
+    showQuote: typeof migrated.display?.showQuote === 'boolean'
+      ? migrated.display.showQuote
+      : DEFAULT_CONFIG.display.showQuote,
+    quoteFile: typeof migrated.display?.quoteFile === 'string'
+      ? migrated.display.quoteFile
+      : DEFAULT_CONFIG.display.quoteFile,
     autocompactBuffer: validateAutocompactBuffer(migrated.display?.autocompactBuffer)
       ? migrated.display.autocompactBuffer
       : DEFAULT_CONFIG.display.autocompactBuffer,
